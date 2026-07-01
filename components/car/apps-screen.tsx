@@ -1,3 +1,5 @@
+"use client"
+
 import {
   CalendarDays,
   Contact,
@@ -13,6 +15,7 @@ import {
   Bluetooth,
 } from "lucide-react"
 import { AppIcon, type AppItem } from "./app-icon"
+import { useAutoHideScrollbar } from "@/hooks/use-auto-hide-scrollbar"
 
 const apps: AppItem[] = [
   { label: "Calendar", icon: CalendarDays, bg: "bg-white", fg: "text-sky-600" },
@@ -30,8 +33,9 @@ const apps: AppItem[] = [
 ]
 
 export function AppsScreen({ onOpenMaps }: { onOpenMaps?: () => void }) {
+  const scrollRef = useAutoHideScrollbar<HTMLDivElement>()
   return (
-    <div className="h-full overflow-y-auto px-6 py-6">
+    <div ref={scrollRef} className="auto-hide-scrollbar h-full overflow-y-auto px-6 py-6">
       <h1 className="sr-only">Apps</h1>
       <div className="mx-auto grid max-w-3xl grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-5">
         {apps.map((app) => (
