@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import { ChevronDown, ChevronUp, Fan, Minus, Plus, Power, Snowflake } from "lucide-react"
+import { useAutoHideScrollbar } from "@/hooks/use-auto-hide-scrollbar"
 
 type AirflowMode = "face" | "face-feet" | "feet" | "defrost"
 
@@ -14,6 +15,8 @@ export function ClimateScreen() {
   const [passengerTemp, setPassengerTemp] = useState(22)
   const [fanSpeed, setFanSpeed] = useState(3)
   const [airflow, setAirflow] = useState<AirflowMode>("face-feet")
+
+  const leftPanelRef = useAutoHideScrollbar<HTMLElement>()
 
   const [frontDefrost, setFrontDefrost] = useState(false)
   const [rearDefrost, setRearDefrost] = useState(false)
@@ -36,7 +39,10 @@ export function ClimateScreen() {
       style={{ opacity: power ? 1 : 0.55 }}
     >
       {/* LEFT PANEL ~35% */}
-      <section className="flex w-[35%] min-w-[280px] flex-col gap-4 overflow-y-auto">
+      <section
+        ref={leftPanelRef}
+        className="auto-hide-scrollbar flex w-[35%] min-w-[280px] flex-col gap-4 overflow-y-auto"
+      >
         {/* Dual-zone temperature */}
         <div className="rounded-3xl bg-neutral-900 p-4">
           <div className="mb-3 flex items-center justify-between">
