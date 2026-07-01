@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import {
   ChevronLeft,
   ChevronRight,
@@ -25,6 +26,9 @@ function GeminiIcon({ className }: { className?: string }) {
 }
 
 function ClimateControl({ label }: { label: string }) {
+  const [temperature, setTemperature] = useState(20)
+  const clampTemperature = (value: number) => Math.min(25, Math.max(15, value))
+
   return (
     <div
       className="flex items-center gap-2 text-white"
@@ -33,16 +37,18 @@ function ClimateControl({ label }: { label: string }) {
       <button
         type="button"
         aria-label={`Decrease ${label} temperature`}
+        onClick={() => setTemperature((value) => clampTemperature(value - 1))}
         className="flex size-7 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
       >
         <ChevronLeft className="size-4" aria-hidden="true" />
       </button>
       <span className="min-w-[3ch] text-center text-xl font-medium tabular-nums">
-        68&deg;
+        {temperature}°C
       </span>
       <button
         type="button"
         aria-label={`Increase ${label} temperature`}
+        onClick={() => setTemperature((value) => clampTemperature(value + 1))}
         className="flex size-7 items-center justify-center rounded-full bg-white/10 text-white/80 transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
       >
         <ChevronRight className="size-4" aria-hidden="true" />
