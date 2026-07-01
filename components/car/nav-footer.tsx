@@ -61,16 +61,19 @@ function NavButton({
   label,
   icon: Icon,
   active = false,
+  onClick,
 }: {
   label: string
   icon: LucideIcon | React.ComponentType<{ className?: string }>
   active?: boolean
+  onClick?: () => void
 }) {
   return (
     <button
       type="button"
       aria-label={label}
       aria-current={active ? "page" : undefined}
+      onClick={onClick}
       className={`flex size-10 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
         active ? "bg-white/15 text-white" : "text-white/80 hover:bg-white/10"
       }`}
@@ -80,7 +83,15 @@ function NavButton({
   )
 }
 
-export function NavFooter() {
+export type CarScreenId = "apps" | "maps"
+
+export function NavFooter({
+  active,
+  onNavigate,
+}: {
+  active: CarScreenId
+  onNavigate: (screen: CarScreenId) => void
+}) {
   return (
     <footer className="flex h-16 shrink-0 items-center justify-between bg-black px-4">
       {/* Passenger climate */}
@@ -88,11 +99,21 @@ export function NavFooter() {
 
       {/* Center navigation */}
       <nav className="flex items-center gap-1 sm:gap-2" aria-label="Primary">
-        <NavButton label="Home screen" icon={Home} />
+        <NavButton label="Home screen" icon={Home} onClick={() => onNavigate("apps")} />
         <NavButton label="Call screen" icon={Phone} />
-        <NavButton label="Apps screen" icon={LayoutGrid} active />
+        <NavButton
+          label="Apps screen"
+          icon={LayoutGrid}
+          active={active === "apps"}
+          onClick={() => onNavigate("apps")}
+        />
         <NavButton label="Climate control" icon={Fan} />
-        <NavButton label="Maps screen" icon={Map} />
+        <NavButton
+          label="Maps screen"
+          icon={Map}
+          active={active === "maps"}
+          onClick={() => onNavigate("maps")}
+        />
         <NavButton label="Voice assistant" icon={GeminiIcon} />
       </nav>
 

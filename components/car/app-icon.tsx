@@ -9,11 +9,12 @@ export type AppItem = {
   fg: string
 }
 
-export function AppIcon({ app }: { app: AppItem }) {
+export function AppIcon({ app, onClick }: { app: AppItem; onClick?: () => void }) {
   const Icon = app.icon
   return (
     <button
       type="button"
+      onClick={onClick}
       className="group flex w-full flex-col items-center gap-2 rounded-2xl px-2 py-2 outline-none transition-colors focus-visible:bg-white/5"
     >
       <span

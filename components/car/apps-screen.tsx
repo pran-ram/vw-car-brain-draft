@@ -13,8 +13,6 @@ import {
   Bluetooth,
 } from "lucide-react"
 import { AppIcon, type AppItem } from "./app-icon"
-import { StatusHeader } from "./status-header"
-import { NavFooter } from "./nav-footer"
 
 const apps: AppItem[] = [
   { label: "Calendar", icon: CalendarDays, bg: "bg-white", fg: "text-sky-600" },
@@ -31,21 +29,19 @@ const apps: AppItem[] = [
   { label: "Bluetooth Audio", icon: Bluetooth, bg: "bg-sky-500", fg: "text-white" },
 ]
 
-export function AppsScreen() {
+export function AppsScreen({ onOpenMaps }: { onOpenMaps?: () => void }) {
   return (
-    <div className="flex h-full flex-col bg-black text-white">
-      <StatusHeader />
-
-      <main className="flex-1 overflow-y-auto px-6 py-6">
-        <h1 className="sr-only">Apps</h1>
-        <div className="mx-auto grid max-w-3xl grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-5">
-          {apps.map((app) => (
-            <AppIcon key={app.label} app={app} />
-          ))}
-        </div>
-      </main>
-
-      <NavFooter />
+    <div className="h-full overflow-y-auto px-6 py-6">
+      <h1 className="sr-only">Apps</h1>
+      <div className="mx-auto grid max-w-3xl grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-5">
+        {apps.map((app) => (
+          <AppIcon
+            key={app.label}
+            app={app}
+            onClick={app.label === "Maps" ? onOpenMaps : undefined}
+          />
+        ))}
+      </div>
     </div>
   )
 }
