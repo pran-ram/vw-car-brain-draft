@@ -209,3 +209,18 @@
 .car-slider:focus-visible {
   box-shadow: 0 0 0 2px oklch(1 0 0 / 0.4);
 }
+
+/* Climate airflow streams */
+@keyframes airflow-dash {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+
+.airflow-stream {
+  animation: airflow-dash 0.9s linear infinite;
+}
+
+.airflow-stream--slow {
+  animation-duration: 1.3s;
+}
