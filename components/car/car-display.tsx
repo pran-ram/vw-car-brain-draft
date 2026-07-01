@@ -1,6 +1,6 @@
-import { AppsScreen } from "./apps-screen"
+import { CarScreen } from "./car-screen"
 
-export function CarDisplay() {
+export function CarDisplay({ mapsApiKey }: { mapsApiKey: string }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-neutral-200 p-4 sm:p-8">
       {/* Device bezel */}
@@ -9,7 +9,7 @@ export function CarDisplay() {
         <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[1.75rem] bg-black">
           {/* Camera dot */}
           <div className="pointer-events-none absolute left-1/2 top-2 z-10 size-1.5 -translate-x-1/2 rounded-full bg-white/30" />
-          <AppsScreen />
+          <CarScreen mapsApiKey={mapsApiKey} />
           {/* Brightness dimming overlay (driven by the sound & brightness slider) */}
           <div
             aria-hidden="true"
