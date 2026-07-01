@@ -83,7 +83,7 @@ function NavButton({
   )
 }
 
-export type CarScreenId = "apps" | "maps"
+export type CarScreenId = "apps" | "maps" | "climate"
 
 export function NavFooter({
   active,
@@ -107,7 +107,12 @@ export function NavFooter({
           active={active === "apps"}
           onClick={() => onNavigate("apps")}
         />
-        <NavButton label="Climate control" icon={Fan} />
+        <NavButton
+          label="Climate control"
+          icon={Fan}
+          active={active === "climate"}
+          onClick={() => onNavigate("climate")}
+        />
         <NavButton
           label="Maps screen"
           icon={Map}
