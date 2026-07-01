@@ -114,7 +114,11 @@ function MapView() {
   const [searching, setSearching] = useState(false)
 
   const [destination, setDestination] = useState<{ label: string; location: LatLng } | null>(null)
-  const [tripInfo, setTripInfo] = useState<{ duration: string; distance: string } | null>(null)
+  const [tripInfo, setTripInfo] = useState<{
+    duration: string
+    distance: string
+    estimated: boolean
+  } | null>(null)
   const [routing, setRouting] = useState(false)
 
   const autocompleteService = useRef<google.maps.places.AutocompleteService | null>(null)
@@ -199,6 +203,48 @@ function MapView() {
     return () => clearTimeout(handle)
   }, [query, userLocation])
 
+  // Straight-line fallback used when the Routes API is unavailable. Draws a
+  // direct path and estimates drive time from the geodesic distance.
+  const drawEstimatedRoute = useCallback(
+    (dest: { label: string; location: LatLng }) => {
+      if (!map || !userLocation) return
+      const path = [userLocation, dest.location]
+      routePolyline.current = new google.maps.Polyline({
+        path,
+        map,
+        strokeColor: "#38bdf8",
+        strokeWeight: 5,
+        strokeOpacity: 0,
+        icons: [
+          {
+            icon: { path: "M 0,-1 0,1", strokeOpacity: 0.9, scale: 3 },
+            offset: "0",
+            repeat: "14px",
+          },
+        ],
+      })
+
+      const bounds = new google.maps.LatLngBounds()
+      bounds.extend(userLocation)
+      bounds.extend(dest.location)
+      map.fitBounds(bounds, 80)
+
+      let meters = 0
+      if (geometryLib) {
+        meters = geometryLib.spherical.computeDistanceBetween(userLocation, dest.location)
+      }
+      // Rough city-driving estimate: distance padded 30% for roads at ~30 km/h.
+      const drivingMeters = meters * 1.3
+      const estSeconds = drivingMeters / (30_000 / 3600)
+      setTripInfo({
+        duration: meters ? `~${formatDuration(estSeconds)}` : "",
+        distance: meters ? `~${formatDistance(drivingMeters)}` : "",
+        estimated: true,
+      })
+    },
+    [map, userLocation, geometryLib],
+  )
+
   const buildRoute = useCallback(
     async (dest: { label: string; location: LatLng }) => {
       if (!map || !userLocation) return
@@ -216,7 +262,8 @@ function MapView() {
         const data = await res.json()
 
         if (!res.ok || !data.encodedPolyline) {
-          setTripInfo(null)
+          // Routes API unavailable (e.g. not enabled) — show an estimate.
+          drawEstimatedRoute(dest)
           return
         }
 
@@ -241,14 +288,15 @@ function MapView() {
         setTripInfo({
           duration: formatDuration(data.durationSeconds),
           distance: formatDistance(data.distanceMeters),
+          estimated: false,
         })
       } catch {
-        setTripInfo(null)
+        drawEstimatedRoute(dest)
       } finally {
         setRouting(false)
       }
     },
-    [map, userLocation, geometryLib],
+    [map, userLocation, geometryLib, drawEstimatedRoute],
   )
 
   const selectPlaceById = useCallback(
@@ -464,7 +512,7 @@ function MapView() {
                   Calculating route…
                 </p>
               ) : tripInfo ? (
-                <p className="flex items-center gap-3 text-xs text-white/70">
+                <span className="flex items-center gap-3 text-xs text-white/70">
                   <span className="flex items-center gap-1">
                     <Clock className="size-3.5 text-emerald-400" aria-hidden="true" />
                     {tripInfo.duration}
@@ -473,7 +521,10 @@ function MapView() {
                     <Route className="size-3.5 text-white/50" aria-hidden="true" />
                     {tripInfo.distance}
                   </span>
-                </p>
+                  {tripInfo.estimated && (
+                    <span className="text-[11px] text-amber-300/80">est.</span>
+                  )}
+                </span>
               ) : (
                 <p className="text-xs text-amber-300/80">Route unavailable</p>
               )}
